@@ -1,0 +1,207 @@
+import os
+import sys
+import unittest
+
+# Permet d'importer les modules du dossier code/
+sys.path.insert(
+    0,
+    os.path.join(os.path.dirname(__file__), "..", "code")
+)
+
+from parser import parse_command
+from redirections import parse_redirections
+from variables import (
+    set_variable,
+    get_variable,
+    expand_variables,
+    set_last_status,
+    get_last_status,
+    set_last_pid,
+    get_last_pid
+)
+from expansions import (
+    expand_arguments,
+    command_substitution,
+    backtick_substitution
+)
+
+
+class TestParser(unittest.TestCase):
+
+    def test_simple_command(self):
+        self.assertEqual(
+            parse_command("say Bonjour"),
+            ["say", "Bonjour"]
+        )
+
+    def test_quotes(self):
+        self.assertEqual(
+            parse_command('say "Bonjour tout le monde"'),
+            ["say", "Bonjour tout le monde"]
+        )
+
+    def test_redirection_tokens(self):
+        self.assertEqual(
+            parse_command("say Bonjour > resultat.txt"),
+            ["say", "Bonjour", ">", "resultat.txt"]
+        )
+
+    def test_pipe_operator(self):
+        self.assertEqual(
+            parse_command("show fichier.txt -> wc -l"),
+            ["show", "fichier.txt", "->", "wc", "-l"]
+        )
+
+    def test_empty_command(self):
+        self.assertEqual(parse_command("   "), [])
+
+
+class TestRedirections(unittest.TestCase):
+
+    def test_output_redirection(self):
+        result = parse_redirections(
+            ["say", "Bonjour", ">", "resultat.txt"]
+        )
+
+        self.assertEqual(result["args"], ["say", "Bonjour"])
+        self.assertEqual(result["stdout"], "resultat.txt")
+        self.assertFalse(result["append"])
+
+    def test_append_redirection(self):
+        result = parse_redirections(
+            ["say", "Bonjour", ">>", "resultat.txt"]
+        )
+
+        self.assertEqual(result["stdout"], "resultat.txt")
+        self.assertTrue(result["append"])
+
+    def test_input_redirection(self):
+        result = parse_redirections(
+            ["show", "<", "entree.txt"]
+        )
+
+        self.assertEqual(result["stdin"], "entree.txt")
+
+    def test_error_redirection(self):
+        result = parse_redirections(
+            ["say", "Bonjour", "2>", "erreurs.txt"]
+        )
+
+        self.assertEqual(result["stderr"], "erreurs.txt")
+
+    def test_combined_redirections(self):
+        result = parse_redirections(
+            ["say", "Bonjour", "<", "entree.txt",
+             ">", "sortie.txt", "2>", "erreurs.txt"]
+        )
+
+        self.assertEqual(result["stdin"], "entree.txt")
+        self.assertEqual(result["stdout"], "sortie.txt")
+        self.assertEqual(result["stderr"], "erreurs.txt")
+
+    def test_missing_filename(self):
+        with self.assertRaises(ValueError):
+            parse_redirections(["say", "Bonjour", ">"])
+
+    def test_missing_command(self):
+        with self.assertRaises(ValueError):
+            parse_redirections([">", "sortie.txt"])
+
+
+class TestVariables(unittest.TestCase):
+
+    def tearDown(self):
+        os.environ.pop("OPSH_TEST_NOM", None)
+        os.environ.pop("?", None)
+        os.environ.pop("!", None)
+
+    def test_set_and_get_variable(self):
+        set_variable("OPSH_TEST_NOM", "Jamal")
+
+        self.assertEqual(
+            get_variable("OPSH_TEST_NOM"),
+            "Jamal"
+        )
+
+    def test_variable_expansion(self):
+        set_variable("OPSH_TEST_NOM", "Jamal")
+
+        self.assertEqual(
+            expand_variables("Bonjour $OPSH_TEST_NOM"),
+            "Bonjour Jamal"
+        )
+
+    def test_braces_expansion(self):
+        set_variable("OPSH_TEST_NOM", "Jamal")
+
+        self.assertEqual(
+            expand_variables("Bonjour ${OPSH_TEST_NOM}"),
+            "Bonjour Jamal"
+        )
+
+    def test_unknown_variable(self):
+        self.assertEqual(
+            expand_variables("$OPSH_VARIABLE_INEXISTANTE"),
+            ""
+        )
+
+    def test_last_status(self):
+        set_last_status(42)
+
+        self.assertEqual(get_last_status(), "42")
+        self.assertEqual(expand_variables("$?"), "42")
+
+    def test_last_pid(self):
+        set_last_pid(1234)
+
+        self.assertEqual(get_last_pid(), "1234")
+        self.assertEqual(expand_variables("$!"), "1234")
+
+
+class TestExpansions(unittest.TestCase):
+
+    def test_command_substitution(self):
+        self.assertEqual(
+            command_substitution("Bonjour $(echo OPSH)"),
+            "Bonjour OPSH"
+        )
+
+    def test_backtick_substitution(self):
+        self.assertEqual(
+            backtick_substitution("Bonjour `echo OPSH`"),
+            "Bonjour OPSH"
+        )
+
+    def test_nested_substitution(self):
+        self.assertEqual(
+            command_substitution("Résultat : $(echo $(echo OPSH))"),
+            "Résultat : OPSH"
+        )
+
+    def test_multiple_substitutions(self):
+        self.assertEqual(
+            command_substitution("$(echo Bonjour) $(echo OPSH)"),
+            "Bonjour OPSH"
+        )
+
+    def test_expand_arguments(self):
+        set_variable("OPSH_TEST_NOM", "Jamal")
+
+        self.assertEqual(
+            expand_arguments(
+                ["say", "Bonjour", "$(echo $OPSH_TEST_NOM)"]
+            ),
+            ["say", "Bonjour", "Jamal"]
+        )
+
+    def test_missing_parenthesis(self):
+        with self.assertRaises(ValueError):
+            command_substitution("Bonjour $(echo OPSH")
+
+    def test_missing_backtick(self):
+        with self.assertRaises(ValueError):
+            backtick_substitution("Bonjour `echo OPSH")
+
+
+if __name__ == "__main__":
+    unittest.main()
