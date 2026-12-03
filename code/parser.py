@@ -16,14 +16,21 @@ def parse_command(command):
     lexer.whitespace_split = True
     tokens = list(lexer)
 
-    # Reconnaître l'opérateur de pipe OPSH : ->
     result = []
     i = 0
 
     while i < len(tokens):
-        if tokens[i] == '-' and i + 1 < len(tokens) and tokens[i + 1] == '>':
+
+        # Reconnaître la redirection d'erreur 2>
+        if tokens[i] == '2' and i + 1 < len(tokens) and tokens[i + 1] == '>':
+            result.append('2>')
+            i += 2
+
+        # Reconnaître l'opérateur de pipe OPSH : ->
+        elif tokens[i] == '-' and i + 1 < len(tokens) and tokens[i + 1] == '>':
             result.append('->')
             i += 2
+
         else:
             result.append(tokens[i])
             i += 1
