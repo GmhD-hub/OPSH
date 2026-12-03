@@ -1,46 +1,82 @@
 import os
-import sys
 
-def execute_command(args):
-    output_file = None
-    append_mode = False
-    if ">>" in args:
-       index =args.index(">>")
-       output_file = args[index + 1]
-       append_mode = True
-       args = args[:index]
-    if ">" in args and ">>" not in args:
-        index = args.index(">")
-        output_file = args[index + 1]
-        args = args[:index]  # conserve uniquement la commande et ses arguments avant >
-    pid = os.fork()
+
+def execute_command(redirection_data):
+    args = redirection_data["args"]
+    input_file = redirection_data["stdin"]
+    output_file = redirection_data["stdout"]
+    error_file = redirection_data["stderr"]
+    append_mode = redirection_data["append"]
+
+    if not args:
+        return {
+            "status": 1,
+            "pid": None
+        }
+
+    try:
+        pid = os.fork()
+    except OSError as erreur:
+        print("Erreur lors de la création du processus :", erreur)
+        return {
+            "status": 1,
+            "pid": None
+        }
+
     if pid == 0:
-      print("Je suis le processus fils", flush=True)
-      if output_file is not None:
-         mode = os.O_APPEND if append_mode else os.O_TRUNC
-         fd = os.open(output_file, os.O_WRONLY | os.O_CREAT | mode, 0o644)
-         os.dup2(fd, 1)  # redirige stdout (1) vers le fichier ouvert par fd
-         os.close(fd)  # ferme le descripteur de fichier original
-      
-      try:
-        os.execvp(args[0], args)
-      except OSError as erreur:
-       print('Erreur lors de l\'exécution de la commande :', erreur, flush=True)
-       os._exit(127)
+        if output_file is not None:
+            try:
+                mode = os.O_APPEND if append_mode else os.O_TRUNC
+                fd = os.open(output_file, os.O_WRONLY | os.O_CREAT | mode, 0o644)
+                os.dup2(fd, 1)  # redirige stdout (1) vers le fichier ouvert par fd
+                os.close(fd)  # ferme le descripteur de fichier original
+            except OSError as erreur:
+                print("Erreur lors de la rediriction de sortie :", erreur, flush=True)
+                os._exit(1)  # quitte le processus fils avec un code d'erreur
+
+        if error_file is not None:
+            try:
+                fd = os.open(error_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
+                os.dup2(fd, 2)  # redirige stderr (2) vers le fichier ouvert par fd
+                os.close(fd)  # ferme le descripteur de fichier original
+            except OSError as erreur:
+                print("Erreur lors de la rediriction d'erreur :", erreur, flush=True)
+                os._exit(1)  # quitte le processus fils avec un code d'erreur
+
+        if input_file is not None:
+            try:
+                fd = os.open(input_file, os.O_RDONLY)
+                os.dup2(fd, 0)  # redirige stdin (0) vers le fichier ouvert par fd
+                os.close(fd)  # ferme le descripteur de fichier original pour éviter les fuites
+            except OSError as erreur:
+                print("Erreur lors de la rediriction d'entrée :", erreur, flush=True)
+                os._exit(1)  # quitte le processus fils avec un code d'erreur
+
+        try:
+            os.execvp(args[0], args)  # remplace le processus fils par la commande spécifiée dans args
+        except OSError as erreur:
+            print('Erreur lors de l\'exécution de la commande :', erreur, flush=True)
+            os._exit(127)
     else:
-        print("Je suis le processus père", flush=True)
+        resultat = os.waitpid(pid, 0)
 
-        resultat =os.waitpid(pid,0)
-        print("Résultat du waitpid :", resultat)
+        # transforme le statut brut renvoyé par waitpid() en code de sortie lisible
+        code_sortie = os.waitstatus_to_exitcode(resultat[1])
 
-        code_sortie = os.waitstatus_to_exitcode(resultat[1]) # transformer le statut brut renvoyé 
-                                                             # par waitpid() en code de sortie lisible.
-        print("Code de sortie du processus fils :", code_sortie)
-        return code_sortie
-    
-        print("Mon fils a terminé", flush=True)
+        return {
+            "status": code_sortie,
+            "pid": None
+        }
+       
 
 
-if __name__ == "__main__": # variable spéciale créée automatiquement par Python
-   code = execute_command(["ls", ">>", "resultat.txt"])
-   print("Code de sortie de la commande :", code)
+if __name__ == "__main__":
+    resultat = execute_command({
+        "args": ["echo", "OPSH   "],
+        "stdin": None,
+        "stdout": "resultat.txt",
+        "stderr": None,
+        "append": False
+    })
+
+    print("Résultat :", resultat)
