@@ -6,6 +6,7 @@ import atexit
 
 # Chemin des modules du dossier code/
 CODE_DIR = os.path.dirname(os.path.abspath(__file__))
+PROMPT_BASE_DIRECTORY = os.path.abspath(os.getcwd())
 
 if CODE_DIR not in sys.path:
     sys.path.insert(0, CODE_DIR)
@@ -427,6 +428,33 @@ def read_command(prompt):
         READING_COMMAND = False
 
 
+def command_prompt():
+    current_directory = os.path.abspath(os.getcwd())
+    try:
+        displayed_directory = os.path.relpath(
+            current_directory,
+            PROMPT_BASE_DIRECTORY,
+        )
+    except ValueError:
+        displayed_directory = current_directory
+
+    if displayed_directory == ".":
+        return "opsh> "
+
+    if (
+        displayed_directory == os.pardir
+        or displayed_directory.startswith(os.pardir + os.sep)
+        or os.path.isabs(displayed_directory)
+    ):
+        displayed_directory = current_directory.lstrip(os.sep)
+
+    displayed_directory = displayed_directory.replace(os.sep, "/")
+    if not displayed_directory:
+        return "opsh/> "
+
+    return f"opsh/{displayed_directory}> "
+
+
 def notify_background_completions():
     if not READING_COMMAND:
         return
@@ -474,7 +502,7 @@ def main():
 
         try:
 
-            command = read_command("opsh> ")
+            command = read_command(command_prompt())
 
             if command is None:
                 print("\nAu revoir !")

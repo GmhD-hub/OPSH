@@ -54,6 +54,33 @@ class TestMainEntrypoint(unittest.TestCase):
             result.stdout,
         )
 
+    def test_prompt_tracks_directory_without_printing_absolute_path(self):
+        with tempfile.TemporaryDirectory(prefix="opsh-go-") as home:
+            work = Path(home) / "work"
+            (work / "sub").mkdir(parents=True)
+
+            result = self.run_shell_at(
+                home,
+                input_text=(
+                    "go work\n"
+                    "say in-work\n"
+                    "go sub\n"
+                    "say in-sub\n"
+                    "go ..\n"
+                    "say parent\n"
+                    "go ..\n"
+                    "say root\n"
+                    "quit\n"
+                ),
+            )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("opsh/work> in-work", result.stdout)
+        self.assertIn("opsh/work/sub> in-sub", result.stdout)
+        self.assertIn("opsh/work> parent", result.stdout)
+        self.assertIn("opsh> root", result.stdout)
+        self.assertNotIn(str(work), result.stdout)
+
     def test_root_entrypoint_runs_script(self):
         with tempfile.TemporaryDirectory(prefix="opsh-script-") as directory:
             script = Path(directory) / "entrypoint.opsh"

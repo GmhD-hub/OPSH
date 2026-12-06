@@ -20,8 +20,9 @@ Depuis la racine du dépôt :
 python3 main.py
 ```
 
-Le prompt est `opsh>`. Le shell lit `~/.opshrc` au démarrage et conserve
-l'historique dans `~/.opsh_history`.
+Le prompt est `opsh>` au répertoire de lancement. Dans un sous-répertoire, il
+affiche le chemin relatif (par exemple `opsh/code>`). Le shell lit `~/.opshrc`
+au démarrage et conserve l'historique dans `~/.opsh_history`.
 
 Pour exécuter un script :
 
@@ -33,7 +34,7 @@ python3 main.py exemple.opsh
 
 | OPSH | Équivalent / rôle |
 |---|---|
-| `go [dossier]` | `cd` |
+| `go [dossier]` | `cd`; met à jour le chemin affiché dans le prompt |
 | `quit` | `exit` |
 | `path` | `pwd` |
 | `say texte` | `echo` |

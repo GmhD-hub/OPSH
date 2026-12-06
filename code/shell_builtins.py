@@ -1,6 +1,4 @@
-
 import os
-
 
 def say(message):
     print(message)
