@@ -1,4 +1,5 @@
 import os
+import subprocess
 import sys
 import unittest
 
@@ -26,6 +27,17 @@ from expansions import (
 )
 
 
+def run_test_command(command):
+    result = subprocess.run(
+        command,
+        shell=True,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return result.stdout
+
+
 class TestParser(unittest.TestCase):
 
     def test_simple_command(self):
@@ -51,6 +63,19 @@ class TestParser(unittest.TestCase):
             parse_command("show fichier.txt -> wc -l"),
             ["show", "fichier.txt", "->", "wc", "-l"]
         )
+
+    def test_quoted_shell_operators_are_arguments(self):
+        self.assertEqual(
+            parse_command('say ">" "->" "2>" "&"'),
+            ["say", ">", "->", "2>", "&"]
+        )
+
+    def test_single_quoted_operator_remains_literal_filename(self):
+        result = parse_redirections(
+            parse_command("say text > '>'")
+        )
+
+        self.assertEqual(result["stdout"], ">")
 
     def test_empty_command(self):
         self.assertEqual(parse_command("   "), [])
@@ -112,6 +137,7 @@ class TestVariables(unittest.TestCase):
 
     def tearDown(self):
         os.environ.pop("OPSH_TEST_NOM", None)
+        os.environ.pop("OPSH_TEST_COMPTEUR", None)
         os.environ.pop("?", None)
         os.environ.pop("!", None)
 
@@ -162,25 +188,52 @@ class TestExpansions(unittest.TestCase):
 
     def test_command_substitution(self):
         self.assertEqual(
-            command_substitution("Bonjour $(echo OPSH)"),
+            command_substitution(
+                "Bonjour $(echo OPSH)",
+                run_test_command,
+            ),
             "Bonjour OPSH"
         )
 
     def test_backtick_substitution(self):
         self.assertEqual(
-            backtick_substitution("Bonjour `echo OPSH`"),
+            backtick_substitution(
+                "Bonjour `echo OPSH`",
+                run_test_command,
+            ),
             "Bonjour OPSH"
+        )
+
+    def test_backtick_substitution_preserves_spaces(self):
+        self.assertEqual(
+            backtick_substitution(
+                "prefix`command`suffix",
+                lambda command: "  value  \n\n",
+            ),
+            "prefix  value  suffix"
         )
 
     def test_nested_substitution(self):
         self.assertEqual(
-            command_substitution("Résultat : $(echo $(echo OPSH))"),
+            command_substitution(
+                "Résultat : $(echo $(echo OPSH))",
+                run_test_command,
+            ),
             "Résultat : OPSH"
+        )
+
+    def test_parenthesis_inside_quotes_in_substitution(self):
+        self.assertEqual(
+            command_substitution("$(echo ')')", run_test_command),
+            ")"
         )
 
     def test_multiple_substitutions(self):
         self.assertEqual(
-            command_substitution("$(echo Bonjour) $(echo OPSH)"),
+            command_substitution(
+                "$(echo Bonjour) $(echo OPSH)",
+                run_test_command,
+            ),
             "Bonjour OPSH"
         )
 
@@ -189,18 +242,36 @@ class TestExpansions(unittest.TestCase):
 
         self.assertEqual(
             expand_arguments(
-                ["say", "Bonjour", "$(echo $OPSH_TEST_NOM)"]
+                ["say", "Bonjour", "$(echo $OPSH_TEST_NOM)"],
+                run_test_command,
             ),
             ["say", "Bonjour", "Jamal"]
         )
 
+    def test_arithmetic_expansion(self):
+        set_variable("OPSH_TEST_COMPTEUR", "1")
+
+        self.assertEqual(
+            expand_arguments(
+                ["export", "OPSH_TEST_COMPTEUR=$((OPSH_TEST_COMPTEUR + 1))"],
+                run_test_command,
+            ),
+            ["export", "OPSH_TEST_COMPTEUR=2"]
+        )
+
     def test_missing_parenthesis(self):
         with self.assertRaises(ValueError):
-            command_substitution("Bonjour $(echo OPSH")
+            command_substitution(
+                "Bonjour $(echo OPSH",
+                run_test_command,
+            )
 
     def test_missing_backtick(self):
         with self.assertRaises(ValueError):
-            backtick_substitution("Bonjour `echo OPSH")
+            backtick_substitution(
+                "Bonjour `echo OPSH",
+                run_test_command,
+            )
 
 
 if __name__ == "__main__":

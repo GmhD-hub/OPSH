@@ -1,0 +1,151 @@
+%PDF-1.4
+%ту╧╙
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R 7 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 9 0 R /F2 10 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 3337 >>
+stream
+BT /F2 18 Tf 54 790 Td (OPSH \227 Mini-shell en Python) Tj ET
+BT /F2 13 Tf 54 765 Td (Rapport de projet) Tj ET
+BT /F1 10 Tf 54 740 Td (\311quipe 1 : Mouhamad \(processus/ex\351cution\), Jamal \(analyse et expansions\), Kamal \(shell) Tj ET
+BT /F1 10 Tf 54 726 Td (central et commandes internes\) Environnement de validation : WSL, Python 3.14 Date : 6) Tj ET
+BT /F1 10 Tf 54 712 Td (d\351cembre 2026) Tj ET
+BT /F2 13 Tf 54 698 Td (1. Objectif et approche) Tj ET
+BT /F1 10 Tf 54 673 Td (OPSH est un mini-shell p\351dagogique inspir\351 de Bash. Il permet de lire des commandes,) Tj ET
+BT /F1 10 Tf 54 659 Td (d'interpr\351ter les op\351rateurs courants et de lancer des programmes externes sous Linux.) Tj ET
+BT /F1 10 Tf 54 645 Td (L'objectif est de relier une interface interactive aux notions de processus, d'appels) Tj ET
+BT /F1 10 Tf 54 631 Td (syst\350me, de descripteurs de fichiers et de signaux vues en syst\350mes d'exploitation.) Tj ET
+BT /F1 10 Tf 54 617 Td (Le projet conserve une s\351paration entre le shell central \(main.py\) et les modules de code/.) Tj ET
+BT /F1 10 Tf 54 603 Td (Le point d'entr\351e traite la boucle REPL, les commandes internes, la configuration et les) Tj ET
+BT /F1 10 Tf 54 589 Td (scripts. Les modules sp\351cialis\351s r\351alisent le parsing, les redirections, les expansions,) Tj ET
+BT /F1 10 Tf 54 575 Td (l'ex\351cution, les variables et la gestion des signaux. Les alias OPSH traduisent des noms) Tj ET
+BT /F1 10 Tf 54 561 Td (familiers comme list, show et newdir vers les programmes syst\350me correspondants.) Tj ET
+BT /F2 13 Tf 54 547 Td (2. Fonctionnement technique) Tj ET
+BT /F1 10 Tf 54 522 Td (Pour une commande externe, OPSH cr\351e un processus avec fork\(\). Le processus enfant pr\351pare) Tj ET
+BT /F1 10 Tf 54 508 Td (ses descripteurs, applique les redirections puis remplace son image avec execvp\(\). Le shell) Tj ET
+BT /F1 10 Tf 54 494 Td (attend un processus foreground avec waitpid\(\). Un pipeline cr\351e les pipes et les processus) Tj ET
+BT /F1 10 Tf 54 480 Td (de chaque \351tape, connecte les descripteurs standards, ferme les copies inutiles puis attend) Tj ET
+BT /F1 10 Tf 54 466 Td (la derni\350re commande pour obtenir le statut du pipeline.) Tj ET
+BT /F1 10 Tf 54 452 Td (Les redirections <, >, >> et 2> ouvrent le fichier adapt\351 puis redirigent respectivement) Tj ET
+BT /F1 10 Tf 54 438 Td (l'entr\351e, la sortie, l'ajout ou la sortie d'erreur. Les builtins ex\351cut\351s dans le shell) Tj ET
+BT /F1 10 Tf 54 424 Td (principal restaurent les descripteurs apr\350s leur ex\351cution ; les commandes dans un pipeline) Tj ET
+BT /F1 10 Tf 54 410 Td (sont ex\351cut\351es dans des processus enfants.) Tj ET
+BT /F1 10 Tf 54 396 Td (Les commandes suivies de & ne bloquent pas le REPL. Le shell conserve les PID d'arri\350re-plan) Tj ET
+BT /F1 10 Tf 54 382 Td (et utilise SIGCHLD pour r\351cup\351rer les processus termin\351s. Les notifications sont affich\351es) Tj ET
+BT /F1 10 Tf 54 368 Td (lorsque la boucle reprend, afin de ne pas \351crire au milieu de la saisie. SIGINT est ignor\351) Tj ET
+BT /F1 10 Tf 54 354 Td (par le shell parent et r\351tabli dans l'enfant foreground, ce qui permet d'interrompre la) Tj ET
+BT /F1 10 Tf 54 340 Td (commande sans quitter OPSH.) Tj ET
+BT /F1 8 Tf 54 28 Td (OPSH Ч Rapport de projet) Tj ET
+BT /F1 8 Tf 525 28 Td (1) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 9 0 R /F2 10 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 3055 >>
+stream
+BT /F2 13 Tf 54 790 Td (3. Langage OPSH) Tj ET
+BT /F1 10 Tf 54 765 Td (Les commandes internes sont go, quit, path, say, info, past, osinfo et export. Le shell) Tj ET
+BT /F1 10 Tf 54 751 Td (prend en charge les alias externes demand\351s, les expansions $VAR, ${VAR}, $? et $!, ainsi) Tj ET
+BT /F1 10 Tf 54 737 Td (que les substitutions $\(commande\) et par backticks. L'historique est conserv\351 dans) Tj ET
+BT /F1 10 Tf 54 723 Td (~/.opsh_history; ~/.opshrc est ex\351cut\351 au d\351marrage et la compl\351tion Tab est fournie par) Tj ET
+BT /F1 10 Tf 54 709 Td (readline.) Tj ET
+BT /F1 10 Tf 54 695 Td (Le mode script ex\351cute des commandes multilignes et les blocs if / else / fi, for / do /) Tj ET
+BT /F1 10 Tf 54 681 Td (done et while / do / done. Une condition est une commande : son code de sortie d\351termine la) Tj ET
+BT /F1 10 Tf 54 667 Td (branche ou la poursuite de la boucle. Le statut final du script correspond \340 celui de sa) Tj ET
+BT /F1 10 Tf 54 653 Td (derni\350re commande ex\351cut\351e. Les mots-cl\351s then et do peuvent suivre l'en-t\352te apr\350s un) Tj ET
+BT /F1 10 Tf 54 639 Td (point-virgule ou \352tre plac\351s sur la ligne suivante.) Tj ET
+BT /F1 10 Tf 54 625 Td (Les commandes facultatives jobs, fg et bg ne sont pas impl\351ment\351es. OPSH est destin\351 \340) Tj ET
+BT /F1 10 Tf 54 611 Td (Linux/WSL : l'ex\351cution repose sur fork, execvp, waitpid, les signaux POSIX et readline.) Tj ET
+BT /F2 13 Tf 54 597 Td (4. V\351rifications et r\351sultats) Tj ET
+BT /F1 10 Tf 54 572 Td (Les v\351rifications ont \351t\351 ex\351cut\351es sous WSL avec Python 3.14 :) Tj ET
+BT /F1 10 Tf 54 558 Td (- Compilation : python3 -m compileall -q main.py shell_builtins.py code tests) Tj ET
+BT /F1 10 Tf 54 544 Td (s'est termin\351e sans erreur.) Tj ET
+BT /F1 10 Tf 54 530 Td (- Suite de tests automatis\351s : 41 tests.           ) Tj ET
+BT /F1 10 Tf 54 516 Td (- Bilan : 41 tests r\351ussis, aucun \351chec.                                ) Tj ET
+BT /F1 10 Tf 54 502 Td (- Smoke test interactif : d\351marrage, alias, go, path, osinfo, redirections) Tj ET
+BT /F1 10 Tf 54 488 Td (de sortie et d'ajout, entr\351e redirig\351e, pipeline, variables, statut $?, ex\351cution arri\350re-) Tj ET
+BT /F1 10 Tf 54 474 Td (plan, notification de fin, historique et erreurs v\351rifi\351s.) Tj ET
+BT /F1 10 Tf 54 460 Td (- Tests cibl\351s : blocs de script imbriqu\351s et boucles, statut d'\351chec du script,) Tj ET
+BT /F1 10 Tf 54 446 Td (erreurs de syntaxe, op\351rateurs entre guillemets et parenth\350ses cit\351es dans une substitution) Tj ET
+BT /F1 10 Tf 54 432 Td (v\351rifi\351s.) Tj ET
+BT /F1 10 Tf 54 418 Td (Les tests d'int\351gration v\351rifient \351galement que le shell reste r\351actif et que les enfants) Tj ET
+BT /F1 10 Tf 54 404 Td (d'arri\350re-plan termin\351s sont r\351cup\351r\351s. Les tests utilisent des r\351pertoires temporaires pour) Tj ET
+BT /F1 10 Tf 54 390 Td (ne pas d\351pendre de fichiers de l'utilisateur.) Tj ET
+BT /F1 8 Tf 54 28 Td (OPSH Ч Rapport de projet) Tj ET
+BT /F1 8 Tf 525 28 Td (2) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 9 0 R /F2 10 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 3745 >>
+stream
+BT /F2 13 Tf 54 790 Td (5. Difficult\351s et liens avec le cours) Tj ET
+BT /F1 10 Tf 54 765 Td (Une difficult\351 importante est la distinction entre op\351rateurs et texte cit\351 : ">" doit) Tj ET
+BT /F1 10 Tf 54 751 Td (rester un argument, alors que > redirige une sortie. Le parseur doit donc pr\351server cette) Tj ET
+BT /F1 10 Tf 54 737 Td (information jusqu'\340 l'analyse des redirections. De m\352me, la recherche de la parenth\350se qui) Tj ET
+BT /F1 10 Tf 54 723 Td (termine $\(...\) doit ignorer les parenth\350ses \340 l'int\351rieur des cha\356nes cit\351es.) Tj ET
+BT /F1 10 Tf 54 709 Td (Le projet illustre la diff\351rence entre le processus shell et ses enfants, le r\364le de fork\(\)) Tj ET
+BT /F1 10 Tf 54 695 Td (et execvp\(\), l'attente avec waitpid\(\), les \351tats de sortie et la r\351cup\351ration des zombies.) Tj ET
+BT /F1 10 Tf 54 681 Td (Les redirections montrent que les entr\351es et sorties sont des descripteurs du processus ;) Tj ET
+BT /F1 10 Tf 54 667 Td (les pipes illustrent l'IPC. Le builtin go doit s'ex\351cuter dans le shell principal, car) Tj ET
+BT /F1 10 Tf 54 653 Td (changer le r\351pertoire d'un enfant n'affecterait pas son parent. Enfin, PATH et) Tj ET
+BT /F1 10 Tf 54 639 Td (l'environnement permettent de localiser les ex\351cutables et de transmettre les variables.) Tj ET
+BT /F1 10 Tf 54 625 Td (Au d\351but du projet, nous avions peu de connaissances en Python; nous nous sommes) Tj ET
+BT /F1 10 Tf 54 611 Td (form\351s progressivement gr\342ce \340 nos recherches et \340 la documentation. Les outils) Tj ET
+BT /F1 10 Tf 54 597 Td (d'intelligence artificielle ont servi d'appui pour comprendre et diagnostiquer, sans) Tj ET
+BT /F1 10 Tf 54 583 Td (remplacer notre travail : nous avons \351tudi\351, adapt\351 et v\351rifi\351 les solutions retenues.) Tj ET
+BT /F1 10 Tf 54 565 Td (La r\351partition des responsabilit\351s et l'int\351gration entre modules ont aussi \351t\351) Tj ET
+BT /F1 10 Tf 54 551 Td (difficiles \340 d\351limiter : certaines fonctionnalit\351s traversaient le shell central, le) Tj ET
+BT /F1 10 Tf 54 537 Td (parseur, les expansions et l'ex\351cuteur. Il a fallu pr\351ciser les interfaces, choisir) Tj ET
+BT /F1 10 Tf 54 523 Td (o\371 placer chaque traitement et v\351rifier la compatibilit\351 des donn\351es \351chang\351es.) Tj ET
+BT /F1 10 Tf 54 509 Td (Cela nous a appris l'importance de contrats clairs et de tests d'int\351gration.) Tj ET
+BT /F1 10 Tf 54 491 Td (En fin de d\351veloppement, de petites erreurs et des probl\350mes d'int\351gration ont demand\351) Tj ET
+BT /F1 10 Tf 54 477 Td (des reprises cibl\351es. Nous avons r\351p\351t\351 compilations, tests unitaires, tests d'int\351gration) Tj ET
+BT /F1 10 Tf 54 463 Td (et essais manuels. Cette d\351marche nous a appris \340 chercher la cause r\351elle, \340 v\351rifier) Tj ET
+BT /F1 10 Tf 54 449 Td (chaque correction et \340 valider le fonctionnement de l'ensemble.) Tj ET
+BT /F2 13 Tf 54 429 Td (6. Conclusion) Tj ET
+BT /F1 10 Tf 54 404 Td (Le shell couvre les fonctions centrales du cahier des charges et les v\351rifications) Tj ET
+BT /F1 10 Tf 54 390 Td (automatis\351es et manuelles d\351crites ci-dessus ont r\351ussi. Les structures de script) Tj ET
+BT /F1 10 Tf 54 376 Td (obligatoires sont maintenant interpr\351t\351es et test\351es. Les fonctions facultatives de contr\364le) Tj ET
+BT /F1 10 Tf 54 362 Td (des jobs restent \340 d\351velopper. La vid\351o de d\351monstration avec cam\351ra ouverte doit \352tre) Tj ET
+BT /F1 10 Tf 54 348 Td (enregistr\351e par un membre de l'\351quipe ; elle ne peut pas \352tre remplac\351e par une vid\351o) Tj ET
+BT /F1 10 Tf 54 334 Td (synth\351tique.) Tj ET
+BT /F1 8 Tf 54 28 Td (OPSH Ч Rapport de projet) Tj ET
+BT /F1 8 Tf 525 28 Td (3) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+10 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000133 00000 n 
+0000000270 00000 n 
+0000003659 00000 n 
+0000003796 00000 n 
+0000006903 00000 n 
+0000007040 00000 n 
+0000010837 00000 n 
+0000010934 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+11037
+%%EOF
